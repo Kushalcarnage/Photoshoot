@@ -41,7 +41,7 @@
         /* Post Container */
         .post-card {
             width: 100%;
-            max-width: 470px; /* Max width of Insta web post */
+            max-width: 470px;
             background: #000;
             margin-top: 10px;
             border-radius: 8px;
@@ -60,7 +60,7 @@
             height: 32px;
             border-radius: 50%;
             background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-            padding: 2px; /* Ring effect */
+            padding: 2px;
             margin-right: 10px;
         }
         .profile-pic img {
@@ -78,8 +78,7 @@
         .media-container {
             position: relative;
             width: 100%;
-            /* 4:5 Aspect Ratio for Posts */
-            padding-top: 125%; 
+            padding-top: 125%; /* 4:5 Aspect Ratio */
             background: #1a1a1a;
             overflow: hidden;
         }
@@ -88,11 +87,11 @@
             top: 0; left: 0;
             width: 100%; height: 100%;
             object-fit: cover;
-            transform: scaleX(-1); /* Mirror */
+            /* Transform is handled by JS now to support back camera correctly */
         }
         #finalCanvas { display: none; }
 
-        /* Action Bar (Heart, Comment...) */
+        /* Action Bar */
         .action-bar {
             padding: 10px 15px;
             display: flex;
@@ -110,13 +109,12 @@
         .caption-text { font-size: 0.95rem; line-height: 1.4; }
         .username { font-weight: bold; margin-right: 5px; }
         
-        /* The UNIQUE Welcome Text */
         .welcome-highlight {
             display: block;
             font-family: 'Grand Hotel', cursive;
-            font-size: 1.8rem; /* Bigger */
+            font-size: 1.8rem;
             margin-top: 5px;
-            background: linear-gradient(90deg, #ff00cc, #333399); /* Neon Gradient */
+            background: linear-gradient(90deg, #ff00cc, #333399);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -126,17 +124,18 @@
         /* Controls */
         .controls-container {
             position: fixed;
-            bottom: 20px;
+            bottom: 30px;
             left: 0; width: 100%;
             display: flex;
             justify-content: center;
+            align-items: center;
+            gap: 20px;
             z-index: 20;
-            pointer-events: none; /* Let clicks pass through except buttons */
+            pointer-events: none; 
         }
         .btn {
             pointer-events: auto;
             border: none;
-            padding: 15px 30px;
             border-radius: 50px;
             font-weight: bold;
             font-size: 1rem;
@@ -148,11 +147,22 @@
             background: white; color: black;
             width: 70px; height: 70px; padding: 0;
             border: 4px solid rgba(255,255,255,0.3);
-            background-clip: content-box; /* Makes it look like shutter button */
+            background-clip: content-box; 
+        }
+        /* New Switch Camera Button */
+        .btn-switch {
+            width: 45px; height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
         }
         .btn-action {
             background: #3897f0; color: white;
-            display: none; margin: 0 10px;
+            padding: 15px 30px;
+            display: none; 
         }
 
         /* Loader */
@@ -188,7 +198,7 @@
             </div>
             <div class="user-info">
                 <h3>bcusms_official <span class="verified-badge">✔</span></h3>
-                <div class="location">Dept. of Management Studies</div>
+                <div class="location">Dept. of Mathematics (Venue)</div>
             </div>
         </div>
 
@@ -221,7 +231,10 @@
     </div>
 
     <div class="controls-container">
+        <button id="btn-switch" class="btn btn-switch">🔄</button>
+        
         <button id="btn-snap" class="btn btn-snap"></button>
+        
         <button id="btn-retake" class="btn btn-action">Retake</button>
         <a id="downloadLink"><button id="btn-download" class="btn btn-action">Share (Save)</button></a>
     </div>
@@ -244,10 +257,14 @@
     const heartBtn = document.getElementById('heart-btn');
     const bigHeart = document.getElementById('big-heart');
 
+    // Camera Variables
+    let currentFacingMode = 'user'; // Start with Front Camera
+    let currentStream = null;
+
     // --- 3. INIT ---
     window.onload = async function() {
         try {
-            await fetch('./tiny_face_detector_model-weights_manifest.json'); // Check file
+            await fetch('./tiny_face_detector_model-weights_manifest.json'); 
             
             await Promise.all([
                 faceapi.nets.tinyFaceDetector.loadFromUri('.'),
@@ -260,13 +277,48 @@
     };
 
     function startCamera() {
-        navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: "user" } })
+        // Stop any existing stream
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+        }
+
+        const constraints = {
+            video: { 
+                facingMode: currentFacingMode,
+                width: { ideal: 1280 }, 
+                height: { ideal: 720 } 
+            }
+        };
+
+        navigator.mediaDevices.getUserMedia(constraints)
             .then(stream => {
+                currentStream = stream;
                 video.srcObject = stream;
+                
+                // Flip video only if using Front camera ('user')
+                if (currentFacingMode === 'user') {
+                    video.style.transform = "scaleX(-1)";
+                } else {
+                    video.style.transform = "scaleX(1)";
+                }
+
                 video.onloadedmetadata = () => { loader.style.display = 'none'; };
             })
-            .catch(err => alert("Camera Error: " + err));
+            .catch(err => {
+                alert("Camera Error: " + err);
+                console.error(err);
+            });
     }
+
+    // --- SWITCH CAMERA LOGIC ---
+    document.getElementById('btn-switch').addEventListener('click', () => {
+        // Toggle mode
+        currentFacingMode = (currentFacingMode === 'user') ? 'environment' : 'user';
+        
+        // Restart camera with new mode
+        loader.style.display = 'flex'; // Show loader briefly
+        startCamera();
+    });
 
     // --- 4. ACTION ---
     document.getElementById('btn-snap').addEventListener('click', async () => {
@@ -311,7 +363,7 @@
         // Update UI
         aiCaption.innerText = text;
         aiHashtags.innerText = tags;
-        heartBtn.innerText = "❤️"; // Change icon to filled heart
+        heartBtn.innerText = "❤️"; 
         heartBtn.style.color = "#ed4956";
         
         // Pop Animation
@@ -329,39 +381,42 @@
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
-        // 1. Draw Photo
+        // 1. Draw Photo (Respecting mirror logic)
         ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
+        if (currentFacingMode === 'user') {
+            ctx.scale(-1, 1); // Mirror for Selfie
+        } else {
+            ctx.scale(1, 1); // Normal for Back Camera
+        }
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-        // 2. Draw "Instagram Post" Frame ONTO the image itself
-        // (So when they download it, it looks like a social post)
+        // 2. Draw Frame ONTO image
         const W = canvas.width;
         const H = canvas.height;
         
-        // Gradient Bar at bottom
+        // Gradient Bar
         const grad = ctx.createLinearGradient(0, H - 200, 0, H);
         grad.addColorStop(0, "transparent");
         grad.addColorStop(1, "rgba(0,0,0,0.9)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, H - 250, W, 250);
 
-        // "BCUSMS" Watermark top
+        // Watermark
         ctx.shadowColor="black";
         ctx.shadowBlur=10;
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         ctx.font = "bold 30px Roboto";
         ctx.fillText("BCUSMS", 40, 60);
 
-        // Welcome Text (The Unique Request)
+        // Welcome Text
         ctx.shadowBlur=0;
-        ctx.font = "100px 'Grand Hotel'"; // Using the fancy font
+        ctx.font = "100px 'Grand Hotel'"; 
         ctx.fillStyle = "#FF0099"; 
         ctx.textAlign = "center";
         ctx.fillText("Welcome to Freshers Day", W/2, H - 120);
 
-        // AI Caption
+        // Caption
         ctx.font = "italic 30px Roboto";
         ctx.fillStyle = "white";
         ctx.fillText(caption, W/2, H - 70);
@@ -370,6 +425,7 @@
         video.style.display = 'none';
         canvas.style.display = 'block';
         document.getElementById('btn-snap').style.display = 'none';
+        document.getElementById('btn-switch').style.display = 'none'; // Hide switch btn
         document.getElementById('btn-retake').style.display = 'inline-block';
         document.getElementById('btn-download').style.display = 'inline-block';
 
@@ -383,7 +439,6 @@
     }
 
     function upload(base64) {
-        // We silently upload without changing UI text too much to keep clean look
         fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
             body: JSON.stringify({ image: base64, filename: "insta_snap.png" })
@@ -397,7 +452,8 @@
         video.style.display = 'block';
         canvas.style.display = 'none';
         
-        document.getElementById('btn-snap').style.display = 'inline-block';
+        document.getElementById('btn-snap').style.display = 'block'; // Use block to reset layout
+        document.getElementById('btn-switch').style.display = 'flex'; // Show switch btn again
         document.getElementById('btn-retake').style.display = 'none';
         document.getElementById('btn-download').style.display = 'none';
         
