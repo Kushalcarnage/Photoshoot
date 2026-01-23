@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BCUSMS Freshers Feed</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Roboto:wght@400;500;700&display=swap');
+
+        /* --- INSTAGRAM DARK THEME --- */
+        body {
+            background-color: #000;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* App Header */
+        .app-header {
+            width: 100%;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            border-bottom: 1px solid #333;
+            background: #000;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .app-logo {
+            font-family: 'Grand Hotel', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* Post Container */
+        .post-card {
+            width: 100%;
+            max-width: 470px; /* Max width of Insta web post */
+            background: #000;
+            margin-top: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #262626;
+        }
+
+        /* Post Header (User Info) */
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+        }
+        .profile-pic {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            padding: 2px; /* Ring effect */
+            margin-right: 10px;
+        }
+        .profile-pic img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: #000;
+            border: 2px solid #000;
+            object-fit: cover;
+        }
+        .user-info h3 { margin: 0; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+        .verified-badge { color: #3897f0; font-size: 0.8rem; }
+        .location { font-size: 0.75rem; color: #a8a8a8; }
+
+        /* The Image/Video Area */
+        .media-container {
+            position: relative;
+            width: 100%;
+            /* 4:5 Aspect Ratio for Posts */
+            padding-top: 125%; 
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+        #videoElement, #finalCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror */
+        }
+        #finalCanvas { display: none; }
+
+        /* Action Bar (Heart, Comment...) */
+        .action-bar {
+            padding: 10px 15px;
+            display: flex;
+            gap: 15px;
+            font-size: 1.5rem;
+        }
+        .heart-icon { color: #ed4956; animation: pop 0.3s ease; display: none; }
+
+        /* Caption Area */
+        .caption-section {
+            padding: 0 15px 15px;
+        }
+        .likes-count { font-weight: bold; margin-bottom: 5px; display: block; }
+        
+        .caption-text { font-size: 0.95rem; line-height: 1.4; }
+        .username { font-weight: bold; margin-right: 5px; }
+        
+        /* The UNIQUE Welcome Text */
+        .welcome-highlight {
+            display: block;
+            font-family: 'Grand Hotel', cursive;
+            font-size: 1.8rem; /* Bigger */
+            margin-top: 5px;
+            background: linear-gradient(90deg, #ff00cc, #333399); /* Neon Gradient */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hashtags { color: #00376b; margin-top: 5px; display: block; }
+
+        /* Controls */
+        .controls-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0; width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 20;
+            pointer-events: none; /* Let clicks pass through except buttons */
+        }
+        .btn {
+            pointer-events: auto;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: transform 0.2s;
+        }
+        .btn-snap {
+            background: white; color: black;
+            width: 70px; height: 70px; padding: 0;
+            border: 4px solid rgba(255,255,255,0.3);
+            background-clip: content-box; /* Makes it look like shutter button */
+        }
+        .btn-action {
+            background: #3897f0; color: white;
+            display: none; margin: 0 10px;
+        }
+
+        /* Loader */
+        .loader {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 50;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .insta-spinner {
+            width: 40px; height: 40px;
+            border: 4px solid #333;
+            border-top: 4px solid #cc2366;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes pop { 0% { transform: scale(0.5); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="app-logo">Freshers Gram</div>
+    </div>
+
+    <div class="post-card">
+        
+        <div class="post-header">
+            <div class="profile-pic">
+                <img src="https://ui-avatars.com/api/?name=B+C&background=000&color=fff" alt="BC">
+            </div>
+            <div class="user-info">
+                <h3>bcusms_official <span class="verified-badge">✔</span></h3>
+                <div class="location">Dept. of Management Studies</div>
+            </div>
+        </div>
+
+        <div class="media-container">
+            <div id="loader" class="loader">
+                <div class="insta-spinner"></div>
+                <div style="margin-top:15px; color:#888;">Setting up Camera...</div>
+            </div>
+            <video id="videoElement" autoplay muted playsinline></video>
+            <canvas id="finalCanvas"></canvas>
+            
+            <div id="big-heart" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:5rem; color:white; opacity:0; pointer-events:none;">❤️</div>
+        </div>
+
+        <div class="action-bar">
+            <span id="heart-btn">♡</span>
+            <span>💬</span>
+            <span>🚀</span>
+        </div>
+
+        <div class="caption-section">
+            <span class="likes-count">1,206 likes</span>
+            <div>
+                <span class="username">bcusms_official</span>
+                <span id="ai-caption" class="caption-text">Ready to create memories...</span>
+            </div>
+            <div class="welcome-highlight">Welcome to Freshers Day!</div>
+            <div id="hashtags" class="hashtags">#BCUSMS #Freshers2026</div>
+        </div>
+    </div>
+
+    <div class="controls-container">
+        <button id="btn-snap" class="btn btn-snap"></button>
+        <button id="btn-retake" class="btn btn-action">Retake</button>
+        <a id="downloadLink"><button id="btn-download" class="btn btn-action">Share (Save)</button></a>
+    </div>
+
+    <audio id="audio-boy" src="audio/boy.mp3"></audio>
+    <audio id="audio-girl" src="audio/girl.mp3"></audio>
+    <audio id="audio-duo" src="audio/duo.mp3"></audio>
+    <audio id="audio-party" src="audio/party.mp3"></audio>
+
+<script>
+    // --- 1. CONFIGURATION ---
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUN4NTP8-Kqm01nCIOIRPI-jUc3Bb_zitLIge3aSVIUH9g-KQvxaiBIGLzcqDVXRhOyA/exec"; 
+
+    // --- 2. SETUP ---
+    const video = document.getElementById('videoElement');
+    const canvas = document.getElementById('finalCanvas');
+    const loader = document.getElementById('loader');
+    const aiCaption = document.getElementById('ai-caption');
+    const aiHashtags = document.getElementById('hashtags');
+    const heartBtn = document.getElementById('heart-btn');
+    const bigHeart = document.getElementById('big-heart');
+
+    // --- 3. INIT ---
+    window.onload = async function() {
+        try {
+            await fetch('./tiny_face_detector_model-weights_manifest.json'); // Check file
+            
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri('.'),
+                faceapi.nets.ageGenderNet.loadFromUri('.')
+            ]);
+            startCamera();
+        } catch (e) {
+            alert("⚠️ Missing AI Files! Please ensure the 4 model files are in the VS Code folder.");
+        }
+    };
+
+    function startCamera() {
+        navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: "user" } })
+            .then(stream => {
+                video.srcObject = stream;
+                video.onloadedmetadata = () => { loader.style.display = 'none'; };
+            })
+            .catch(err => alert("Camera Error: " + err));
+    }
+
+    // --- 4. ACTION ---
+    document.getElementById('btn-snap').addEventListener('click', async () => {
+        if (!video.srcObject) return;
+        
+        // UI Feedback
+        video.pause();
+        aiCaption.innerText = "Analyzing vibe...";
+        
+        // AI Detect
+        const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withAgeAndGender();
+        
+        let song = 'party';
+        let text = "Making memories!";
+        let tags = "#Freshers2026";
+
+        const count = detections.length;
+
+        if (count === 1) {
+            if (detections[0].gender === 'male') { 
+                song = 'boy'; text = "Swagger level: 100 🚀"; tags += " #BoysOfBCUSMS #Style"; 
+            } else { 
+                song = 'girl'; text = "Elegance creates the vibe ✨"; tags += " #Queen #OOTD"; 
+            }
+        } else if (count === 2) {
+            const g1 = detections[0].gender;
+            const g2 = detections[1].gender;
+            if (g1 !== g2) { 
+                song = 'duo'; text = "Best duo on campus! 💫"; tags += " #DuoGoals #Chemistry"; 
+            } else { 
+                song = 'party'; text = "Partners in crime! 👯"; tags += " #Besties"; 
+            }
+        } else if (count > 2) {
+             song = 'party'; text = "The Squad has arrived! 🔥"; tags += " #SquadGoals #Gang";
+        }
+
+        // Play Audio
+        stopAudio();
+        const p = document.getElementById('audio-' + song);
+        if(p) p.play().catch(e => console.log("Audio blocked"));
+
+        // Update UI
+        aiCaption.innerText = text;
+        aiHashtags.innerText = tags;
+        heartBtn.innerText = "❤️"; // Change icon to filled heart
+        heartBtn.style.color = "#ed4956";
+        
+        // Pop Animation
+        bigHeart.style.transition = "0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+        bigHeart.style.opacity = "1";
+        bigHeart.style.transform = "translate(-50%,-50%) scale(1.5)";
+        setTimeout(() => bigHeart.style.opacity = "0", 800);
+
+        // Generate Image
+        processImage(text, tags);
+    });
+
+    function processImage(caption, tags) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        // 1. Draw Photo
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        // 2. Draw "Instagram Post" Frame ONTO the image itself
+        // (So when they download it, it looks like a social post)
+        const W = canvas.width;
+        const H = canvas.height;
+        
+        // Gradient Bar at bottom
+        const grad = ctx.createLinearGradient(0, H - 200, 0, H);
+        grad.addColorStop(0, "transparent");
+        grad.addColorStop(1, "rgba(0,0,0,0.9)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H - 250, W, 250);
+
+        // "BCUSMS" Watermark top
+        ctx.shadowColor="black";
+        ctx.shadowBlur=10;
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.font = "bold 30px Roboto";
+        ctx.fillText("BCUSMS", 40, 60);
+
+        // Welcome Text (The Unique Request)
+        ctx.shadowBlur=0;
+        ctx.font = "100px 'Grand Hotel'"; // Using the fancy font
+        ctx.fillStyle = "#FF0099"; 
+        ctx.textAlign = "center";
+        ctx.fillText("Welcome to Freshers Day", W/2, H - 120);
+
+        // AI Caption
+        ctx.font = "italic 30px Roboto";
+        ctx.fillStyle = "white";
+        ctx.fillText(caption, W/2, H - 70);
+
+        // Show Buttons
+        video.style.display = 'none';
+        canvas.style.display = 'block';
+        document.getElementById('btn-snap').style.display = 'none';
+        document.getElementById('btn-retake').style.display = 'inline-block';
+        document.getElementById('btn-download').style.display = 'inline-block';
+
+        // Prepare Download
+        const dataURL = canvas.toDataURL('image/png');
+        document.getElementById('downloadLink').href = dataURL;
+        document.getElementById('downloadLink').download = "BCUSMS_Post.png";
+
+        // Upload
+        upload(dataURL);
+    }
+
+    function upload(base64) {
+        // We silently upload without changing UI text too much to keep clean look
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ image: base64, filename: "insta_snap.png" })
+        }).catch(e => console.log("Offline save only"));
+    }
+
+    // Retake
+    document.getElementById('btn-retake').addEventListener('click', () => {
+        stopAudio();
+        video.play();
+        video.style.display = 'block';
+        canvas.style.display = 'none';
+        
+        document.getElementById('btn-snap').style.display = 'inline-block';
+        document.getElementById('btn-retake').style.display = 'none';
+        document.getElementById('btn-download').style.display = 'none';
+        
+        heartBtn.innerText = "♡";
+        heartBtn.style.color = "white";
+        aiCaption.innerText = "Ready to create memories...";
+        aiHashtags.innerText = "#BCUSMS";
+    });
+
+    function stopAudio() {
+        ['boy', 'girl', 'duo', 'party'].forEach(id => {
+            let p = document.getElementById('audio-' + id);
+            p.pause(); p.currentTime = 0;
+        });
+    }
+</script>
+</body>
+</html>
