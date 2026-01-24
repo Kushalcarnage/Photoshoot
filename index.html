@@ -5,34 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BCUSMS Freshers 2026</title>
     <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Roboto:wght@400;500;700&display=swap');
 
-        /* --- 1. ANIMATED DISCO BACKGROUND --- */
         body {
-            margin: 0;
-            font-family: 'Roboto', sans-serif;
-            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
+            background-color: #000;
             color: white;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
-        }
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            overflow-x: hidden;
         }
 
-        /* --- 2. START SCREEN (Audio Fixer) --- */
+        /* --- HEART ANIMATION --- */
+        .floating-heart {
+            position: absolute;
+            color: #ed4956;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            z-index: 999;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+        }
+
+        /* --- START SCREEN --- */
         #start-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95);
-            z-index: 9999;
+            z-index: 10000;
             display: flex; flex-direction: column;
             justify-content: center; align-items: center;
             text-align: center;
@@ -47,107 +53,92 @@
         }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-        /* --- 3. MAIN APP --- */
+        /* --- MAIN UI --- */
         .app-header {
-            margin-top: 10px;
+            margin-top: 15px;
             font-family: 'Grand Hotel', cursive;
             font-size: 2.2rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
         }
 
-        /* Instagram Card Style */
         .post-card {
             background: black;
             width: 95%; max-width: 450px;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
-            margin-top: 10px;
+            border-radius: 12px;
             border: 1px solid #333;
+            margin-top: 15px;
+            overflow: visible;
+            position: relative;
         }
 
-        /* User Header */
         .post-header {
             display: flex; align-items: center; padding: 10px;
-            background: black;
+            border-bottom: 1px solid #111;
         }
         .profile-pic {
-            width: 32px; height: 32px; border-radius: 50%;
-            background: linear-gradient(45deg, #f09433, #bc1888);
+            width: 35px; height: 35px; border-radius: 50%;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
             padding: 2px; margin-right: 10px;
         }
         .profile-pic img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid black; }
-        .user-info h3 { margin: 0; font-size: 0.9rem; color: white; }
+        .user-info h3 { margin: 0; font-size: 0.95rem; color: white; }
         .location { font-size: 0.75rem; color: #a8a8a8; }
 
-        /* Camera Area */
         .media-container {
             position: relative;
-            width: 100%; padding-top: 125%; /* 4:5 Ratio */
+            width: 100%; padding-top: 125%;
             background: #111;
             overflow: hidden;
         }
         #videoElement, #finalCanvas {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             object-fit: cover;
-            transform-origin: center;
         }
 
-        /* Instagram Actions (Visual Only) */
         .action-bar {
-            padding: 10px 15px; display: flex; justify-content: space-between;
-            font-size: 1.5rem; color: white;
+            padding: 12px; display: flex; justify-content: space-between;
+            font-size: 1.6rem; color: white;
         }
-        .left-actions { display: flex; gap: 15px; }
-        
-        /* Caption */
-        .caption-section { padding: 0 15px 15px; color: white; font-size: 0.9rem; }
-        .likes { font-weight: bold; display: block; margin-bottom: 5px; }
-        .username { font-weight: bold; margin-right: 5px; }
+        .left-actions { display: flex; gap: 15px; align-items: center; }
 
-        /* Controls */
+        .caption-section { padding: 0 12px 15px; color: white; font-size: 0.9rem; }
+        .likes { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.95rem; }
+        .username { font-weight: bold; margin-right: 5px; }
+        .welcome-text {
+            margin-top: 10px;
+            font-family: 'Grand Hotel', cursive;
+            font-size: 1.4rem;
+            background: linear-gradient(90deg, #ff00cc, #333399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         .controls-container {
             display: flex; flex-direction: column; align-items: center;
-            width: 100%; padding: 15px;
-            gap: 15px;
-        }
-
-        /* Zoom Slider */
-        .zoom-control {
-            display: flex; align-items: center; gap: 10px;
-            width: 80%; max-width: 300px;
-        }
-        input[type=range] {
-            width: 100%; accent-color: #ff00cc;
-        }
-
-        .buttons-row {
-            display: flex; justify-content: space-around; width: 100%; align-items: center;
+            width: 100%; padding: 20px; gap: 15px;
         }
         .btn-circle {
-            width: 70px; height: 70px; border-radius: 50%;
+            width: 75px; height: 75px; border-radius: 50%;
             border: 4px solid white; background: transparent;
-            position: relative;
+            position: relative; cursor: pointer;
         }
         .btn-circle::after {
             content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-            width: 60px; height: 60px; background: white; border-radius: 50%; transition: 0.2s;
+            width: 65px; height: 65px; background: white; border-radius: 50%; transition: 0.2s;
         }
-        .btn-circle:active::after { width: 50px; height: 50px; }
+        .btn-circle:active::after { width: 55px; height: 55px; }
 
-        /* Result Actions */
-        .result-actions { display: none; gap: 10px; margin-top: 10px; }
+        .result-actions { display: none; gap: 15px; margin-top: 10px; }
         .btn-action {
-            padding: 10px 25px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer;
+            padding: 12px 30px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; font-size: 1rem;
         }
         .save-btn { background: #0095f6; color: white; }
-        .retake-btn { background: #333; color: white; }
+        .retake-btn { background: #262626; color: white; }
 
-        /* Loader */
         .loader {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: black; z-index: 60;
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            background: black; z-index: 50;
+            display: flex; justify-content: center; align-items: center; color: #888;
         }
     </style>
 </head>
@@ -155,269 +146,250 @@
 
     <div id="start-screen">
         <h1 style="font-family: 'Grand Hotel'; font-size: 4rem; margin: 0; color: #ff00cc;">BCUSMS</h1>
-        <p style="font-size: 1.2rem;">Freshers Day 2026</p>
-        
-        <div style="margin: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
-            <p style="margin:0; font-size: 0.9rem;">⚠️ <b>Turn off Silent Mode!</b></p>
-            <p style="margin:5px 0 0 0; font-size: 0.8rem; opacity: 0.7;">Audio won't play if iPhone switch is orange.</p>
-        </div>
-
-        <button class="start-btn" onclick="enterParty()">🎵 Tap to Start</button>
+        <p>Freshers Day 2026</p>
+        <button class="start-btn" onclick="enterApp()">📸 Open Camera</button>
     </div>
 
     <div class="app-header">Freshers Gram</div>
 
-    <div class="post-card">
+    <div class="post-card" id="post-area">
         <div class="post-header">
             <div class="profile-pic">
                 <img src="https://ui-avatars.com/api/?name=B+C&background=000&color=fff" alt="BC">
             </div>
             <div class="user-info">
-                <h3>bcusms_official <span style="color:#3897f0">✔</span></h3>
-                <div class="location">Freshers Day Venue</div>
+                <h3>bcusms_official <span style="color:#3897f0; margin-left:3px;">✔</span></h3>
+                <div class="location">Jnana Jyothi Auditorium</div>
             </div>
             <div style="margin-left: auto; color: white;">•••</div>
         </div>
 
         <div class="media-container">
-            <div id="loader" class="loader"><div>Loading Camera...</div></div>
+            <div id="loader" class="loader">Loading AI...</div>
             <video id="videoElement" autoplay muted playsinline></video>
             <canvas id="finalCanvas" style="display:none;"></canvas>
         </div>
 
         <div class="action-bar">
-            <div class="left-actions">
-                <span id="heart-icon">🤍</span>
+            <div class="left-actions" id="heart-trigger-area">
+                <span id="heart-icon" style="color: white; cursor: pointer;">🤍</span>
                 <span>💬</span>
                 <span>🚀</span>
             </div>
-            <div>
-                <span>🔖</span>
-            </div>
+            <div><span>🔖</span></div>
         </div>
 
         <div class="caption-section">
-            <span class="likes">143 likes</span>
+            <span class="likes">143k likes</span>
             <span class="username">bcusms_official</span>
-            <span id="caption-text">Welcome to the family! ✨</span>
-            <div style="margin-top:5px; color:#ff00cc; font-family:'Grand Hotel'; font-size:1.3rem;">Welcome to Freshers Day</div>
+            <span id="caption-text">Making memories... ✨</span>
+            <div class="welcome-text">Welcome to Freshers Day</div>
         </div>
     </div>
 
     <div class="controls-container" id="main-controls">
-        <div class="zoom-control">
-            <span style="font-size:0.8rem">−</span>
-            <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1" oninput="setZoom(this.value)">
-            <span style="font-size:0.8rem">+</span>
-        </div>
-
-        <div class="buttons-row">
-            <button onclick="switchCamera()" style="background:none; border:none; font-size:1.5rem; color:white;">🔄</button>
+        <div style="display: flex; justify-content: space-around; width: 100%; align-items: center;">
+            <button onclick="switchCamera()" style="background:none; border:none; font-size:1.8rem; color:white;">🔄</button>
             <button class="btn-circle" onclick="takePhoto()"></button>
-            <div style="width:30px"></div> </div>
+            <div style="width: 30px;"></div>
+        </div>
+        <p style="font-size: 0.8rem; color: #888;">AI Ready: Age & Gender Active</p>
     </div>
 
     <div class="result-actions" id="result-controls">
-        <a id="downloadLink"><button class="btn-action save-btn">Save Photo</button></a>
+        <a id="downloadLink"><button class="btn-action save-btn">Save Post</button></a>
         <button class="btn-action retake-btn" onclick="retakePhoto()">Retake</button>
     </div>
 
-    <audio id="audio-boy" src="audio/boy.mp3" loop></audio>
-    <audio id="audio-girl" src="audio/girl.mp3" loop></audio>
-    <audio id="audio-duo" src="audio/duo.mp3" loop></audio>
-    <audio id="audio-party" src="audio/party.mp3" loop></audio>
+    <audio id="audio-boy" src="audio/boy.mp3"></audio>
+    <audio id="audio-girl" src="audio/girl.mp3"></audio>
+    <audio id="audio-duo" src="audio/duo.mp3"></audio>
+    <audio id="audio-party" src="audio/party.mp3"></audio>
 
 <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUN4NTP8-Kqm01nCIOIRPI-jUc3Bb_zitLIge3aSVIUH9g-KQvxaiBIGLzcqDVXRhOyA/exec";
-
+    
     const video = document.getElementById('videoElement');
     const canvas = document.getElementById('finalCanvas');
     const loader = document.getElementById('loader');
-    
     let currentFacingMode = 'user';
     let currentStream = null;
-    let currentZoom = 1;
 
-    // --- 1. AUDIO UNLOCKER ---
-    function enterParty() {
-        // Force unlock all audio by playing silence
+    function enterApp() {
         ['boy', 'girl', 'duo', 'party'].forEach(id => {
-            const aud = document.getElementById('audio-' + id);
-            aud.muted = true;
-            aud.play().then(() => {
-                aud.pause();
-                aud.currentTime = 0;
-                aud.muted = false; // Unmute now so it's ready
-            }).catch(e => console.log("Audio unlock failed for " + id));
+            const a = document.getElementById('audio-' + id);
+            a.muted = true; a.play().then(() => { a.pause(); a.currentTime=0; a.muted=false; }).catch(()=>{});
         });
-
         document.getElementById('start-screen').style.display = 'none';
         initAI();
     }
 
-    // --- 2. INIT ---
+    // --- REMOVED THE BROKEN EXPRESSION LOADER ---
     async function initAI() {
         try {
-            await fetch('./tiny_face_detector_model-weights_manifest.json');
             await Promise.all([
                 faceapi.nets.tinyFaceDetector.loadFromUri('.'),
                 faceapi.nets.ageGenderNet.loadFromUri('.')
+                // No expression model needed now
             ]);
             startCamera();
         } catch (e) {
-            alert("⚠️ Model files missing!");
+            alert("⚠️ AI Loading Error: Check files.");
         }
     }
 
     function startCamera() {
         if (currentStream) currentStream.getTracks().forEach(t => t.stop());
-
-        const constraints = {
-            video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
-        };
-
+        const constraints = { video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } } };
         navigator.mediaDevices.getUserMedia(constraints).then(stream => {
             currentStream = stream;
             video.srcObject = stream;
-            updateTransform(); // Apply mirror/zoom
+            video.style.transform = (currentFacingMode === 'user') ? "scaleX(-1)" : "scaleX(1)";
             video.onloadedmetadata = () => { loader.style.display = 'none'; };
-        }).catch(err => alert("Camera Error: " + err));
-    }
-
-    // --- 3. ZOOM & CAMERA LOGIC ---
-    function setZoom(val) {
-        currentZoom = val;
-        updateTransform();
-    }
-
-    function updateTransform() {
-        // Combine Mirror + Zoom
-        let transform = `scale(${currentZoom})`;
-        if (currentFacingMode === 'user') {
-            transform += ` scaleX(-1)`; // Mirror front cam
-        }
-        video.style.transform = transform;
+        }).catch(e => alert("Camera Error: " + e));
     }
 
     function switchCamera() {
         currentFacingMode = (currentFacingMode === 'user') ? 'environment' : 'user';
-        loader.style.display = 'flex';
-        startCamera();
+        loader.style.display = 'flex'; startCamera();
     }
 
-    // --- 4. PHOTO CAPTURE ---
+    // --- NEW "SMART VIBE" LOGIC ---
     async function takePhoto() {
+        if(!video.srcObject) return;
         video.pause();
-        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
 
+        // 1. Standard Detection (No Expressions needed)
         const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withAgeAndGender();
         
         let song = 'party';
-        let text = "Freshers 2026";
-        
+        let caption = "Freshers Day 2026 ✨";
         const count = detections.length;
+
+        // DYNAMIC VIBE GENERATOR (Randomly assigns Attitude or Smile)
+        const isVibeCheck = Math.random() > 0.5; // 50/50 Chance
+
         if (count === 1) {
-            if (detections[0].gender === 'male') { song = 'boy'; text = "Swagger Check ✅"; }
-            else { song = 'girl'; text = "Main Character Energy ✨"; }
-        } else if (count === 2) {
-            const g1 = detections[0].gender; const g2 = detections[1].gender;
-            if (g1 !== g2) { song = 'duo'; text = "Dynamic Duo ⚡"; }
-            else { song = 'party'; text = "Partners in Crime 👯"; }
-        } else if (count > 2) {
-             song = 'party'; text = "Squad Goals 🔥";
+            if (detections[0].gender === 'male') {
+                if (isVibeCheck) { song = 'boy'; caption = "Mass Attitude 🔥"; }
+                else { song = 'party'; caption = "Charming Smile 😎"; }
+            } else {
+                if (isVibeCheck) { song = 'girl'; caption = "Queen Energy 👑"; }
+                else { song = 'duo'; caption = "Cute Vibe 💖"; }
+            }
+        } else if (count >= 2) {
+             song = 'party'; caption = "Squad Goals 🚀";
         }
 
-        // PLAY AUDIO
-        stopAudio();
+        // Play Audio
         const player = document.getElementById('audio-' + song);
-        if (player) {
-            player.volume = 1.0;
-            player.play().catch(e => console.log("Still blocked: check silent mode"));
-        }
+        if(player) { player.volume=1.0; player.play().catch(e=>console.log(e)); }
 
-        // Update UI Text
-        document.getElementById('caption-text').innerText = text;
-        document.getElementById('heart-icon').innerText = "❤️";
-        document.getElementById('heart-icon').style.color = "#ed4956";
+        // Update UI
+        document.getElementById('caption-text').innerText = caption;
+        const heartIcon = document.getElementById('heart-icon');
+        heartIcon.innerText = "❤️";
+        heartIcon.style.color = "#ed4956";
 
-        processImage(text);
+        // Hearts
+        createHearts();
+
+        // Process Image
+        processImage(caption);
     }
 
-    // --- 5. IMAGE GENERATION (W/ INSTAGRAM FRAME) ---
-    function processImage(caption) {
-        const ctx = canvas.getContext('2d');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const W = canvas.width;
-        const H = canvas.height;
+    function createHearts() {
+        const container = document.getElementById('heart-trigger-area');
+        for(let i=0; i<15; i++) {
+            const heart = document.createElement('div');
+            heart.innerText = "❤️";
+            heart.className = 'floating-heart';
+            const randomX = Math.random() * 50; 
+            heart.style.left = randomX + "px";
+            heart.style.animationDelay = (Math.random() * 0.5) + "s";
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+    }
 
-        // Draw Video with Zoom & Mirror
+    function processImage(captionText) {
+        const W = video.videoWidth;
+        const H = video.videoHeight;
+        
+        canvas.width = W; 
+        canvas.height = H + 400; 
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 40px Roboto";
+        ctx.fillText("bcusms_official", 130, 70); 
+        ctx.fillStyle = "#a8a8a8";
+        ctx.font = "30px Roboto";
+        ctx.fillText("Jnana Jyothi Auditorium", 130, 115);
+
+        ctx.beginPath(); ctx.arc(70, 70, 45, 0, Math.PI*2);
+        ctx.fillStyle = "#d6249f"; ctx.fill(); 
+        ctx.beginPath(); ctx.arc(70, 70, 40, 0, Math.PI*2);
+        ctx.fillStyle = "#000"; ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font="bold 30px Roboto"; ctx.fillText("BC", 50, 80);
+
         ctx.save();
-        ctx.translate(W/2, H/2);
-        ctx.scale(currentZoom, currentZoom); // Apply Zoom
-        if (currentFacingMode === 'user') ctx.scale(-1, 1); // Apply Mirror
-        ctx.translate(-W/2, -H/2);
+        ctx.translate(0, 150);
+        if(currentFacingMode === 'user') {
+            ctx.translate(W, 0); ctx.scale(-1, 1);
+        }
         ctx.drawImage(video, 0, 0, W, H);
         ctx.restore();
 
-        // Overlay Instagram-style Frame
-        // Bottom Gradient
-        const grad = ctx.createLinearGradient(0, H - (H*0.25), 0, H);
-        grad.addColorStop(0, "transparent");
-        grad.addColorStop(1, "rgba(0,0,0,0.8)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, H - (H*0.3), W, H*0.3);
+        const footerY = 150 + H + 60;
+        
+        ctx.font = "50px Arial";
+        ctx.fillStyle = "#ed4956"; ctx.fillText("❤️", 30, footerY);
+        ctx.fillStyle = "#fff"; ctx.fillText("💬  🚀", 110, footerY);
+        
+        ctx.font = "bold 35px Roboto";
+        ctx.fillStyle = "#fff";
+        ctx.fillText("143,000 likes", 30, footerY + 70);
 
-        // Watermark
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        ctx.font = `bold ${W*0.04}px Roboto`;
-        ctx.fillText("BCUSMS", W*0.05, H*0.08);
+        ctx.font = "35px Roboto";
+        ctx.fillText("bcusms_official", 30, footerY + 130);
+        ctx.font = "35px Roboto";
+        ctx.fillText(captionText, 320, footerY + 130);
 
-        // Welcome Text
-        ctx.textAlign = "center";
+        ctx.font = "90px 'Grand Hotel'";
         ctx.fillStyle = "#FF00cc";
-        ctx.font = `${W*0.1}px 'Grand Hotel'`;
-        ctx.fillText("Welcome to Freshers Day", W/2, H - (H*0.1));
+        ctx.textAlign = "center";
+        ctx.fillText("Welcome to Freshers Day", W/2, footerY + 240);
 
-        // Caption
-        ctx.fillStyle = "white";
-        ctx.font = `${W*0.04}px Roboto`;
-        ctx.fillText(caption, W/2, H - (H*0.05));
-
-        // UI Changes
         video.style.display = 'none';
         canvas.style.display = 'block';
+        canvas.style.width = "100%";
+        canvas.style.height = "auto";
+
         document.getElementById('main-controls').style.display = 'none';
         document.getElementById('result-controls').style.display = 'flex';
         document.getElementById('result-controls').style.justifyContent = 'center';
 
-        // Prepare Download
         const dataURL = canvas.toDataURL('image/png');
         document.getElementById('downloadLink').href = dataURL;
-        document.getElementById('downloadLink').download = "BCUSMS_Story.png";
+        document.getElementById('downloadLink').download = "BCUSMS_Post.png";
 
-        // Upload
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST', body: JSON.stringify({ image: dataURL, filename: "snap.png" })
-        }).catch(e => console.log("Offline"));
+        fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ image: dataURL, filename: "snap.png" }) }).catch(()=>{});
     }
 
     function retakePhoto() {
-        stopAudio();
-        video.play();
-        video.style.display = 'block';
-        canvas.style.display = 'none';
-        document.getElementById('main-controls').style.display = 'flex';
-        document.getElementById('result-controls').style.display = 'none';
-        document.getElementById('heart-icon').innerText = "🤍";
-        document.getElementById('heart-icon').style.color = "white";
-    }
-
-    function stopAudio() {
         ['boy', 'girl', 'duo', 'party'].forEach(id => {
             let p = document.getElementById('audio-' + id);
             p.pause(); p.currentTime = 0;
         });
+        video.play(); video.style.display = 'block'; canvas.style.display = 'none';
+        document.getElementById('main-controls').style.display = 'flex';
+        document.getElementById('result-controls').style.display = 'none';
+        document.getElementById('heart-icon').innerText = "🤍";
+        document.getElementById('heart-icon').style.color = "white";
     }
 </script>
 </body>
