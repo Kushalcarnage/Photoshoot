@@ -6,7 +6,7 @@
     <title>BCUSMS Freshers 2026</title>
     <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Roboto:wght@400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Roboto:wght@400;500;700&family=VT323&display=swap');
 
         body {
             background-color: #000;
@@ -20,60 +20,59 @@
             overflow-x: hidden;
         }
 
-        /* --- HEART ANIMATION --- */
-        .floating-heart {
-            position: absolute;
-            color: #ed4956;
-            font-size: 2rem;
-            pointer-events: none;
-            animation: floatUp 2s ease-out forwards;
-            z-index: 999;
+        /* --- FLASH EFFECT --- */
+        #flash-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 10000;
+            opacity: 0; pointer-events: none;
         }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
-        }
+        .flash-animation { animation: flash 0.8s ease-out; }
+        @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
         /* --- START SCREEN --- */
         #start-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95);
-            z-index: 10000;
+            background: rgba(0,0,0,0.95); z-index: 9000;
             display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            text-align: center;
+            justify-content: center; align-items: center; text-align: center;
         }
         .start-btn {
             padding: 15px 40px; font-size: 1.2rem;
             background: linear-gradient(45deg, #ff00cc, #333399);
             border: none; color: white; border-radius: 50px;
             margin-top: 20px; cursor: pointer;
-            box-shadow: 0 0 20px #ff00cc;
-            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 20px #ff00cc; animation: pulse 1.5s infinite;
         }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
         /* --- MAIN UI --- */
         .app-header {
-            margin-top: 15px;
-            font-family: 'Grand Hotel', cursive;
-            font-size: 2.2rem;
-            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            margin-top: 15px; font-family: 'Grand Hotel', cursive;
+            font-size: 2.2rem; text-shadow: 0 0 10px rgba(255,255,255,0.3);
         }
 
+        /* THE CARD */
         .post-card {
-            background: black;
-            width: 95%; max-width: 450px;
-            border-radius: 12px;
-            border: 1px solid #333;
-            margin-top: 15px;
-            overflow: visible;
-            position: relative;
+            background: black; width: 95%; max-width: 450px;
+            border-radius: 12px; border: 1px solid #333;
+            margin-top: 15px; overflow: hidden; position: relative;
+        }
+
+        /* Hide elements in Result Mode */
+        .post-card.result-mode .post-header,
+        .post-card.result-mode .action-bar,
+        .post-card.result-mode .caption-section,
+        .post-card.result-mode #videoElement,
+        .post-card.result-mode #loader {
+            display: none !important;
+        }
+        
+        .post-card.result-mode .media-container {
+            padding-top: 0; height: auto;
         }
 
         .post-header {
-            display: flex; align-items: center; padding: 10px;
-            border-bottom: 1px solid #111;
+            display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #111;
         }
         .profile-pic {
             width: 35px; height: 35px; border-radius: 50%;
@@ -85,15 +84,13 @@
         .location { font-size: 0.75rem; color: #a8a8a8; }
 
         .media-container {
-            position: relative;
-            width: 100%; padding-top: 125%;
-            background: #111;
-            overflow: hidden;
+            position: relative; width: 100%; padding-top: 125%;
+            background: #111; overflow: hidden;
         }
         #videoElement, #finalCanvas {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: cover;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;
         }
+        #finalCanvas { display: none; position: relative; width: 100%; height: auto; }
 
         .action-bar {
             padding: 12px; display: flex; justify-content: space-between;
@@ -104,13 +101,11 @@
         .caption-section { padding: 0 12px 15px; color: white; font-size: 0.9rem; }
         .likes { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.95rem; }
         .username { font-weight: bold; margin-right: 5px; }
-        .welcome-text {
-            margin-top: 10px;
-            font-family: 'Grand Hotel', cursive;
-            font-size: 1.4rem;
-            background: linear-gradient(90deg, #ff00cc, #333399);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        
+        .prediction-text {
+            display: inline-block; background: #222; color: #00ffcc;
+            padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;
+            margin-top: 5px; font-weight: bold;
         }
 
         .controls-container {
@@ -135,6 +130,16 @@
         .save-btn { background: #0095f6; color: white; }
         .retake-btn { background: #262626; color: white; }
 
+        /* Floating Hearts */
+        .floating-heart {
+            position: absolute; color: #ed4956; font-size: 2rem;
+            pointer-events: none; animation: floatUp 2s ease-out forwards; z-index: 999;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+        }
+
         .loader {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: black; z-index: 50;
@@ -144,6 +149,8 @@
 </head>
 <body>
 
+    <div id="flash-overlay"></div>
+
     <div id="start-screen">
         <h1 style="font-family: 'Grand Hotel'; font-size: 4rem; margin: 0; color: #ff00cc;">BCUSMS</h1>
         <p>Freshers Day 2026</p>
@@ -152,7 +159,7 @@
 
     <div class="app-header">Freshers Gram</div>
 
-    <div class="post-card" id="post-area">
+    <div class="post-card" id="post-card">
         <div class="post-header">
             <div class="profile-pic">
                 <img src="https://ui-avatars.com/api/?name=B+C&background=000&color=fff" alt="BC">
@@ -167,7 +174,7 @@
         <div class="media-container">
             <div id="loader" class="loader">Loading AI...</div>
             <video id="videoElement" autoplay muted playsinline></video>
-            <canvas id="finalCanvas" style="display:none;"></canvas>
+            <canvas id="finalCanvas"></canvas>
         </div>
 
         <div class="action-bar">
@@ -182,8 +189,8 @@
         <div class="caption-section">
             <span class="likes">143k likes</span>
             <span class="username">bcusms_official</span>
-            <span id="caption-text">Making memories... ✨</span>
-            <div class="welcome-text">Welcome to Freshers Day</div>
+            <span id="caption-text">Analysing vibe...</span><br>
+            <span id="prediction-tag" class="prediction-text" style="display:none;"></span>
         </div>
     </div>
 
@@ -193,7 +200,7 @@
             <button class="btn-circle" onclick="takePhoto()"></button>
             <div style="width: 30px;"></div>
         </div>
-        <p style="font-size: 0.8rem; color: #888;">AI Ready: Age & Gender Active</p>
+        <p style="font-size: 0.8rem; color: #888;">AI Ready: Strict Mode Active</p>
     </div>
 
     <div class="result-actions" id="result-controls">
@@ -212,8 +219,17 @@
     const video = document.getElementById('videoElement');
     const canvas = document.getElementById('finalCanvas');
     const loader = document.getElementById('loader');
+    const postCard = document.getElementById('post-card');
+    
     let currentFacingMode = 'user';
     let currentStream = null;
+
+    const predictions = [
+        "Vibe: Future CEO 💼", "Vibe: Main Character ✨", "Vibe: Backbencher Legend 🕶️",
+        "Vibe: Canteen Shareholder 🍔", "Vibe: Faculty Favorite 🤓", "Vibe: Mass Bunk Planner 🏃",
+        "Vibe: Just here for Food 🍕", "Vibe: Next HOD 📚", "Vibe: Assignment Copier 📝",
+        "Vibe: 100% Attendance (Lie) 🤥"
+    ];
 
     function enterApp() {
         ['boy', 'girl', 'duo', 'party'].forEach(id => {
@@ -224,17 +240,15 @@
         initAI();
     }
 
-    // --- REMOVED THE BROKEN EXPRESSION LOADER ---
     async function initAI() {
         try {
             await Promise.all([
                 faceapi.nets.tinyFaceDetector.loadFromUri('.'),
                 faceapi.nets.ageGenderNet.loadFromUri('.')
-                // No expression model needed now
             ]);
             startCamera();
         } catch (e) {
-            alert("⚠️ AI Loading Error: Check files.");
+            alert("AI Error: Basic files missing!");
         }
     }
 
@@ -254,48 +268,67 @@
         loader.style.display = 'flex'; startCamera();
     }
 
-    // --- NEW "SMART VIBE" LOGIC ---
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.rate = 1.1; 
+            window.speechSynthesis.speak(msg);
+        }
+    }
+
     async function takePhoto() {
         if(!video.srcObject) return;
+
+        // Flash
+        const flash = document.getElementById('flash-overlay');
+        flash.classList.add('flash-animation');
+        setTimeout(() => flash.classList.remove('flash-animation'), 800);
+        
         video.pause();
 
-        // 1. Standard Detection (No Expressions needed)
+        // STRICT LOGIC START
         const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withAgeAndGender();
         
         let song = 'party';
-        let caption = "Freshers Day 2026 ✨";
+        let caption = "Freshers 2026 ✨";
+        let speech = "Welcome";
+        
         const count = detections.length;
 
-        // DYNAMIC VIBE GENERATOR (Randomly assigns Attitude or Smile)
-        const isVibeCheck = Math.random() > 0.5; // 50/50 Chance
-
+        // "Strict Mode" - No more random vibe checks
         if (count === 1) {
             if (detections[0].gender === 'male') {
-                if (isVibeCheck) { song = 'boy'; caption = "Mass Attitude 🔥"; }
-                else { song = 'party'; caption = "Charming Smile 😎"; }
+                song = 'boy'; 
+                caption = "Mass Attitude 🔥"; 
+                speech = "High swagger detected."; 
             } else {
-                if (isVibeCheck) { song = 'girl'; caption = "Queen Energy 👑"; }
-                else { song = 'duo'; caption = "Cute Vibe 💖"; }
+                song = 'girl'; 
+                caption = "Queen Energy 👑"; 
+                speech = "The Queen has arrived."; 
             }
         } else if (count >= 2) {
-             song = 'party'; caption = "Squad Goals 🚀";
+             song = 'party'; 
+             caption = "Squad Goals 🚀"; 
+             speech = "Squad goals detected.";
+        } else {
+            // Backup if 0 faces found
+            song = 'party';
+            caption = "Vibe Check ✨";
         }
+        // STRICT LOGIC END
 
-        // Play Audio
         const player = document.getElementById('audio-' + song);
-        if(player) { player.volume=1.0; player.play().catch(e=>console.log(e)); }
+        if(player) { player.volume=0.8; player.play().catch(e=>console.log(e)); }
+        setTimeout(() => speak(speech), 500);
 
-        // Update UI
-        document.getElementById('caption-text').innerText = caption;
-        const heartIcon = document.getElementById('heart-icon');
-        heartIcon.innerText = "❤️";
-        heartIcon.style.color = "#ed4956";
+        const randomPrediction = predictions[Math.floor(Math.random() * predictions.length)];
 
-        // Hearts
         createHearts();
-
-        // Process Image
-        processImage(caption);
+        
+        // SWITCH TO RESULT MODE
+        postCard.classList.add('result-mode');
+        
+        processImage(caption, randomPrediction);
     }
 
     function createHearts() {
@@ -312,7 +345,7 @@
         }
     }
 
-    function processImage(captionText) {
+    function processImage(captionText, predictionText) {
         const W = video.videoWidth;
         const H = video.videoHeight;
         
@@ -320,9 +353,11 @@
         canvas.height = H + 400; 
         const ctx = canvas.getContext('2d');
 
+        // Black BG
         ctx.fillStyle = "#000";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        // Header
         ctx.fillStyle = "#fff";
         ctx.font = "bold 40px Roboto";
         ctx.fillText("bcusms_official", 130, 70); 
@@ -330,22 +365,40 @@
         ctx.font = "30px Roboto";
         ctx.fillText("Jnana Jyothi Auditorium", 130, 115);
 
+        // Profile
         ctx.beginPath(); ctx.arc(70, 70, 45, 0, Math.PI*2);
         ctx.fillStyle = "#d6249f"; ctx.fill(); 
         ctx.beginPath(); ctx.arc(70, 70, 40, 0, Math.PI*2);
         ctx.fillStyle = "#000"; ctx.fill();
         ctx.fillStyle = "#fff"; ctx.font="bold 30px Roboto"; ctx.fillText("BC", 50, 80);
 
+        // PHOTO
         ctx.save();
         ctx.translate(0, 150);
-        if(currentFacingMode === 'user') {
-            ctx.translate(W, 0); ctx.scale(-1, 1);
-        }
+        if(currentFacingMode === 'user') { ctx.translate(W, 0); ctx.scale(-1, 1); }
         ctx.drawImage(video, 0, 0, W, H);
-        ctx.restore();
-
-        const footerY = 150 + H + 60;
         
+        // VIGNETTE
+        const grad = ctx.createRadialGradient(W/2, H/2, H/3, W/2, H/2, H);
+        grad.addColorStop(0, "transparent");
+        grad.addColorStop(1, "rgba(0,0,0,0.6)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // DATE
+        ctx.restore(); 
+        const date = new Date();
+        const timeString = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toUpperCase();
+        const dateString = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+        
+        ctx.font = "40px 'VT323', monospace";
+        ctx.fillStyle = "#ff9900"; 
+        ctx.shadowColor = "black"; ctx.shadowBlur = 4;
+        ctx.fillText(dateString + " | " + timeString, 30, 150 + H - 30);
+        ctx.shadowBlur = 0; 
+
+        // Footer
+        const footerY = 150 + H + 60;
         ctx.font = "50px Arial";
         ctx.fillStyle = "#ed4956"; ctx.fillText("❤️", 30, footerY);
         ctx.fillStyle = "#fff"; ctx.fillText("💬  🚀", 110, footerY);
@@ -359,15 +412,21 @@
         ctx.font = "35px Roboto";
         ctx.fillText(captionText, 320, footerY + 130);
 
+        // PREDICTION
+        ctx.fillStyle = "#222";
+        ctx.fillRect(30, footerY + 150, 450, 50); 
+        ctx.font = "bold 30px Roboto";
+        ctx.fillStyle = "#00ffcc";
+        ctx.fillText(predictionText, 40, footerY + 185);
+
         ctx.font = "90px 'Grand Hotel'";
         ctx.fillStyle = "#FF00cc";
         ctx.textAlign = "center";
-        ctx.fillText("Welcome to Freshers Day", W/2, footerY + 240);
+        ctx.fillText("Welcome to Freshers Day", W/2, footerY + 300);
 
+        // SHOW CANVAS
         video.style.display = 'none';
         canvas.style.display = 'block';
-        canvas.style.width = "100%";
-        canvas.style.height = "auto";
 
         document.getElementById('main-controls').style.display = 'none';
         document.getElementById('result-controls').style.display = 'flex';
@@ -385,11 +444,17 @@
             let p = document.getElementById('audio-' + id);
             p.pause(); p.currentTime = 0;
         });
+        window.speechSynthesis.cancel();
+        
+        // RESET UI
+        postCard.classList.remove('result-mode'); 
         video.play(); video.style.display = 'block'; canvas.style.display = 'none';
+        
         document.getElementById('main-controls').style.display = 'flex';
         document.getElementById('result-controls').style.display = 'none';
         document.getElementById('heart-icon').innerText = "🤍";
         document.getElementById('heart-icon').style.color = "white";
+        document.getElementById('prediction-tag').style.display = 'none';
     }
 </script>
 </body>
