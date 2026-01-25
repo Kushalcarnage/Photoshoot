@@ -130,7 +130,7 @@
             background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
             padding: 2px; margin-right: 10px;
         }
-        .profile-pic img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid black; }
+        .profile-pic img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid black; object-fit: cover; }
         .user-info h3 { margin: 0; font-size: 0.95rem; color: white; }
         .location { font-size: 0.75rem; color: #a8a8a8; }
 
@@ -248,7 +248,7 @@
     <div class="post-card" id="post-card">
         <div class="post-header">
             <div class="profile-pic">
-                <img src="https://ui-avatars.com/api/?name=B+C&background=000&color=fff" alt="BC">
+                <img src="profile.jpeg" alt="BC">
             </div>
             <div class="user-info">
                 <h3>bcusms_official <span style="color:#3897f0; margin-left:3px;">✔</span></h3>
@@ -461,12 +461,24 @@
         ctx.font = "30px Roboto";
         ctx.fillText("Jnana Jyothi Auditorium", 130, 115);
 
-        // Profile
-        ctx.beginPath(); ctx.arc(70, 70, 45, 0, Math.PI*2);
+        // Profile Pic - LOAD FROM THE IMG TAG
+        const profileImg = document.querySelector('.profile-pic img');
+        
+        // Draw the profile circle
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(70, 70, 45, 0, Math.PI*2);
         ctx.fillStyle = "#d6249f"; ctx.fill(); 
-        ctx.beginPath(); ctx.arc(70, 70, 40, 0, Math.PI*2);
-        ctx.fillStyle = "#000"; ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font="bold 30px Roboto"; ctx.fillText("BC", 50, 80);
+        
+        // Draw the image inside the circle
+        ctx.beginPath();
+        ctx.arc(70, 70, 40, 0, Math.PI*2);
+        ctx.clip(); // Clip subsequent drawings to the circle
+        ctx.drawImage(profileImg, 30, 30, 80, 80); // Draw image
+        ctx.restore(); // Restore context to stop clipping
+
+        // Draw username beside it
+        ctx.fillStyle = "#fff"; ctx.font="bold 30px Roboto"; ctx.fillText("BC", 50, 80); // Optional: Overlay text if image fails or just as style
 
         // --- DRAW PHOTO WITH SMART FILTERS ---
         ctx.save();
