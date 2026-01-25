@@ -29,21 +29,65 @@
         .flash-animation { animation: flash 0.8s ease-out; }
         @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
-        /* --- START SCREEN --- */
+        /* --- START / INSTRUCTION SCREEN --- */
         #start-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95); z-index: 9000;
+            background: rgba(0,0,0,0.96); z-index: 9000;
             display: flex; flex-direction: column;
             justify-content: center; align-items: center; text-align: center;
+            padding: 20px;
         }
+        
+        .instruction-card {
+            background: #111;
+            border: 1px solid #333;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 350px;
+            box-shadow: 0 0 30px rgba(255, 0, 204, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .step-item {
+            display: flex; align-items: center; text-align: left;
+            margin-bottom: 15px; font-size: 0.9rem; color: #ddd;
+        }
+        .step-icon {
+            font-size: 1.5rem; margin-right: 15px; width: 30px; text-align: center;
+        }
+
         .start-btn {
-            padding: 15px 40px; font-size: 1.2rem;
+            padding: 15px 50px; font-size: 1.2rem; font-weight: bold;
             background: linear-gradient(45deg, #ff00cc, #333399);
             border: none; color: white; border-radius: 50px;
-            margin-top: 20px; cursor: pointer;
+            margin-top: 10px; cursor: pointer;
             box-shadow: 0 0 20px #ff00cc; animation: pulse 1.5s infinite;
         }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .terms-link {
+            margin-top: 20px; color: #888; font-size: 0.8rem; text-decoration: underline; cursor: pointer;
+        }
+
+        /* --- TERMS MODAL --- */
+        #terms-modal {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 9500;
+            justify-content: center; align-items: center;
+            padding: 20px;
+        }
+        .terms-content {
+            background: #1a1a1a; padding: 25px; border-radius: 10px;
+            max-width: 400px; text-align: left; border: 1px solid #333;
+            max-height: 80vh; overflow-y: auto;
+        }
+        .terms-content h2 { margin-top: 0; color: #ff00cc; }
+        .terms-content p { font-size: 0.85rem; color: #ccc; line-height: 1.4; margin-bottom: 10px; }
+        .close-terms {
+            background: #333; color: white; border: none; padding: 10px 20px;
+            border-radius: 5px; width: 100%; margin-top: 15px; cursor: pointer;
+        }
 
         /* --- MAIN UI --- */
         .app-header {
@@ -139,8 +183,12 @@
 
         /* Floating Hearts */
         .floating-heart {
-            position: absolute; color: #ed4956; font-size: 2rem;
-            pointer-events: none; animation: floatUp 2s ease-out forwards; z-index: 999;
+            position: fixed; /* Fixed so they float over EVERYTHING */
+            color: #ed4956;
+            font-size: 2rem;
+            pointer-events: none; 
+            animation: floatUp 2s ease-out forwards; 
+            z-index: 10000; /* Highest Z-index */
         }
         @keyframes floatUp {
             0% { transform: translateY(0) scale(1); opacity: 1; }
@@ -158,10 +206,41 @@
 
     <div id="flash-overlay"></div>
 
+    <div id="terms-modal">
+        <div class="terms-content">
+            <h2>Terms & Conditions</h2>
+            <p><b>1. Privacy:</b> This app uses AI to detect basic facial features (age, gender) in real-time. No face data is stored permanently on any server.</p>
+            <p><b>2. Photos:</b> Photos you choose to "Save" are downloaded to your own device. We do not own your photos.</p>
+            <p><b>3. Usage:</b> This is a fun project for BCUSMS Freshers Day. Please use it respectfully.</p>
+            <p><b>4. AI Accuracy:</b> The "Vibe Check" and predictions are for entertainment purposes only.</p>
+            <button class="close-terms" onclick="closeTerms()">I Understand</button>
+        </div>
+    </div>
+
     <div id="start-screen">
-        <h1 style="font-family: 'Grand Hotel'; font-size: 4rem; margin: 0; color: #ff00cc;">BCUSMS</h1>
-        <p>Freshers Day 2026</p>
-        <button class="start-btn" onclick="enterApp()">📸 Open Camera</button>
+        <h1 style="font-family: 'Grand Hotel'; font-size: 3.5rem; margin: 0; color: #ff00cc; margin-bottom: 20px;">BCUSMS</h1>
+        
+        <div class="instruction-card">
+            <h2 style="color:white; margin-top:0; border-bottom:1px solid #333; padding-bottom:10px;">HOW TO USE</h2>
+            
+            <div class="step-item">
+                <span class="step-icon">🔊</span>
+                <span><b>Turn Audio ON:</b> Turn off silent mode to hear the AI DJ.</span>
+            </div>
+            
+            <div class="step-item">
+                <span class="step-icon">😎</span>
+                <span><b>Strike a Pose:</b><br>• Serious Face = "Attitude Mode"<br>• Smiling Face = "Charming Mode"</span>
+            </div>
+
+            <div class="step-item">
+                <span class="step-icon">🏆</span>
+                <span><b>Jackpot Chance:</b><br>There is a 30% chance to unlock the <b>GOLD LEGENDARY FRAME</b>!</span>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="enterApp()">📸 START CAMERA</button>
+        <div class="terms-link" onclick="openTerms()">Terms & Conditions</div>
     </div>
 
     <div class="app-header">Freshers Gram</div>
@@ -237,6 +316,9 @@
         "Vibe: Canteen Shareholder 🍔", "Vibe: Faculty Favorite 🤓", "Vibe: Mass Bunk Planner 🏃",
         "Vibe: Just here for Food 🍕", "Vibe: Next HOD 📚"
     ];
+
+    function openTerms() { document.getElementById('terms-modal').style.display = 'flex'; }
+    function closeTerms() { document.getElementById('terms-modal').style.display = 'none'; }
 
     function enterApp() {
         ['boy', 'girl', 'duo', 'party'].forEach(id => {
@@ -330,7 +412,7 @@
         let randomPrediction = predictions[Math.floor(Math.random() * predictions.length)];
         if(isLegendary) randomPrediction = "Vibe: ULTRA RARE FIND 💎";
 
-        createHearts();
+        createHearts(); // HEARTS NOW FLOAT OVER EVERYTHING
         
         // SWITCH TO RESULT MODE
         postCard.classList.add('result-mode');
@@ -339,15 +421,22 @@
     }
 
     function createHearts() {
-        const container = document.getElementById('heart-trigger-area');
+        // Find position of the like button, even if it's about to be hidden
+        const btn = document.getElementById('heart-icon');
+        const rect = btn.getBoundingClientRect();
+
         for(let i=0; i<15; i++) {
             const heart = document.createElement('div');
             heart.innerText = "❤️";
             heart.className = 'floating-heart';
-            const randomX = Math.random() * 50; 
-            heart.style.left = randomX + "px";
+            
+            // Set position based on the button's location on screen
+            heart.style.left = (rect.left + Math.random() * 30) + "px";
+            heart.style.top = rect.top + "px";
+            
             heart.style.animationDelay = (Math.random() * 0.5) + "s";
-            container.appendChild(heart);
+            document.body.appendChild(heart); // Append to BODY, not the card
+            
             setTimeout(() => heart.remove(), 2000);
         }
     }
@@ -426,7 +515,8 @@
         
         ctx.font = "bold 35px Roboto";
         ctx.fillStyle = "#fff";
-        // If legendary, more likes!
+        
+        // MATCH SCREEN TEXT
         const likeCount = isLegendary ? "999k likes" : "143k likes";
         ctx.fillText(likeCount, 30, footerY + 70);
 
@@ -486,6 +576,3 @@
 </script>
 </body>
 </html>
-
-
-
