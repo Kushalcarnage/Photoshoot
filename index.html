@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BCUSMS Freshers 2026</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script defer src="https://script.google.com/macros/s/AKfycbwB4YzMJQP75hwVfvBmN46hhpzC_uX2tf-TmieKkKXCg7YZ1z_10YMRTuVB5zqWTOk/exec"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Roboto:wght@400;500;700&family=VT323&display=swap');
 
@@ -197,6 +197,7 @@
         }
         .save-btn { background: #0095f6; color: white; }
         .retake-btn { background: #262626; color: white; }
+        .upload-status { font-size: 0.8rem; color: #888; text-align: center; min-height: 1em; margin: 10px 20px 20px; }
 
         /* Floating Hearts */
         .floating-heart {
@@ -226,8 +227,8 @@
     <div id="terms-modal">
         <div class="terms-content">
             <h2>Terms & Conditions</h2>
-            <p><b>1. Privacy:</b> This app uses AI to detect basic facial features (age, gender) in real-time. No face data is stored permanently on any server.</p>
-            <p><b>2. Photos:</b> Photos you choose to "Save" are downloaded to your own device. We do not own your photos.</p>
+            <p><b>1. Privacy:</b> This app uses AI to detect basic facial features (age, gender) in real-time on your phone. These AI readings are not stored anywhere.</p>
+            <p><b>2. Photos:</b> Tap "Save Post" to download your photo to your own device. A copy of every photo you take is also saved to the event organisers' Google Drive album. We do not own your photos.</p>
             <p><b>3. Usage:</b> This is a fun project for BCUSMS Freshers Day. Please use it respectfully.</p>
             <p><b>4. AI Accuracy:</b> The "Vibe Check" and predictions are for entertainment purposes only.</p>
             <button class="close-terms" onclick="closeTerms()">I Understand</button>
@@ -316,6 +317,7 @@
         <a id="downloadLink"><button class="btn-action save-btn">Save Post</button></a>
         <button class="btn-action retake-btn" onclick="retakePhoto()">Retake</button>
     </div>
+    <p id="upload-status" class="upload-status"></p>
 
     <audio id="audio-boy" src="audio/boy.mp3" loop></audio>
     <audio id="audio-girl" src="audio/girl.mp3" loop></audio>
@@ -323,7 +325,9 @@
     <audio id="audio-party" src="audio/party.mp3" loop></audio>
 
 <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUN4NTP8-Kqm01nCIOIRPI-jUc3Bb_zitLIge3aSVIUH9g-KQvxaiBIGLzcqDVXRhOyA/exec";
+    // Paste your new Web app URL (ends in /exec) between the quotes below.
+    const GOOGLE_SCRIPT_URL = "PASTE_YOUR_NEW_WEB_APP_URL_HERE";
+    let uploadCounter = 0;
     
     const video = document.getElementById('videoElement');
     const canvas = document.getElementById('finalCanvas');
@@ -600,7 +604,33 @@
         document.getElementById('downloadLink').href = dataURL;
         document.getElementById('downloadLink').download = "BCUSMS_Post.png";
 
-        fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ image: dataURL, filename: "snap.png" }) }).catch(()=>{});
+        uploadToDrive();
+    }
+
+    // Sends a JPEG copy (much smaller than PNG) to the Google Drive uploader and shows the result.
+    function uploadToDrive() {
+        const status = document.getElementById('upload-status');
+        if (!GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) { status.textContent = ''; return; }
+
+        const myUpload = ++uploadCounter;
+        const show = (text, color) => {
+            if (myUpload !== uploadCounter) return; // a newer photo is uploading; ignore this old result
+            status.textContent = text; status.style.color = color;
+        };
+
+        show('Saving a copy to the event album…', '#888');
+        const jpeg = canvas.toDataURL('image/jpeg', 0.9);
+
+        fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ image: jpeg, filename: 'snap.jpg' }) })
+            .then(r => r.json())
+            .then(res => {
+                if (!res.ok) throw new Error(res.error || 'Upload failed');
+                show('✓ Saved to the event album', '#00ffcc');
+            })
+            .catch(err => {
+                console.error('Drive upload failed:', err);
+                show("Couldn't save to the event album. Tap Save Post to keep your photo.", '#ff9900');
+            });
     }
 
     function retakePhoto() {
@@ -616,7 +646,9 @@
         
         document.getElementById('main-controls').style.display = 'flex';
         document.getElementById('result-controls').style.display = 'none';
-        
+        uploadCounter++; // drop any status from the previous photo
+        document.getElementById('upload-status').textContent = '';
+
         // Re-check zoom availability when going back to camera
         if(videoTrack) {
             const capabilities = videoTrack.getCapabilities();
